@@ -11,4 +11,3 @@ fi
 
 alias llcount='ll | wc -l'
 alias md5-deep='find -s . -type f -exec md5 {} \; >> file.md5'
-alias uninstall-gems='gem list | cut -d" " -f1 | xargs sudo gem uninstall -aIx'
