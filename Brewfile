@@ -2,14 +2,6 @@ cask_args appdir: '/Applications'
 
 #tap 'homebrew/bundle'
 
-# holman's
-# brew 'spaceman-diff'
-# cask '1password' -- something weird with recognizing current version
-# cask 'sonos' -- something weird with recognizing current version
-# cask 'warp' --  -- something weird with recognizing current version
-# cask 'whatsapp'
-# cask 'visual-studio-code'  -- something weird with recognizing current version
-
 cask 'whatsapp'
 
 # AI
@@ -17,8 +9,9 @@ cask 'claude-code@latest'
 cask 'copilot-cli'
 brew 'scc' # code analysis tool for Claude
 brew 'lizard' # code compression for Claude
+brew 'atuin' # AI transcripts everywhere
 
-#cask '1password'
+cask '1password'
 cask '1password-cli'
 
 # Ruby
@@ -28,7 +21,7 @@ brew 'rbenv'
 # Git Related
 brew 'git-lfs'
 brew 'gh'
-#cask 'github'
+cask 'github'
 
 # Heroku CLI
 brew 'heroku'
@@ -52,3 +45,4 @@ brew 'postgresql@17'
 ## Various utilities
 brew 'coreutils' # for various system commands in terminal
 brew 'gpg'
+cask 'zed'
