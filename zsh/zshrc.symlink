@@ -13,9 +13,10 @@ then
 fi
 
 # Optionally, use a 1Password generated environment for config or secrets
-if [[ -a ~/.env ]]
-then
- source ~/.env
+if [[ -a ~/.env ]]; then
+  set -a
+  source ~/.env
+  set +a
 fi
 
 
