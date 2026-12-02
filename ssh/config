@@ -1,2 +1,10 @@
-ServerAliveCountMax 15
-ServerAliveInterval 3
+# Linked to ~/.ssh/config by ssh/install.sh.
+# This repo is public: hosts with internal names or IPs go in the private
+# overlay, which is included first so its Host blocks win over the defaults.
+Include ~/.dotfiles-private/ssh/config
+
+Host *
+  ServerAliveInterval 3
+  ServerAliveCountMax 15
+  # 1Password SSH agent (Settings › Developer › Use the SSH agent)
+  IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"

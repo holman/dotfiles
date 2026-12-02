@@ -15,6 +15,8 @@ bin/dot            # homebrew, Brewfiles, every topic's install.sh, macOS defaul
 
 Then, by hand: sign in to 1Password, import the GPG key (and set `signingkey`
 in `~/.gitconfig.local`), `gh auth login`, `claude` and `codex` logins.
+Then clone `bolek/dotfiles-private` to `~/.dotfiles-private` and run `dot` again
+to link its SSH hosts and 1Password SSH agent config.
 
 ## layout
 
