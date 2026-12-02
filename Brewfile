@@ -31,7 +31,6 @@ brew "pandoc"
 # apps
 cask "1password"
 cask "1password-cli"
-cask "gpg-suite"         # gpg2 for commit signing
 cask "iterm2"
 cask "zed"
 cask "sourcetree"        # git GUI

@@ -25,7 +25,10 @@
 [rebase]
         autosquash = true
 [gpg]
-        program = gpg2
+        format = ssh
+[gpg "ssh"]
+        # Signs with a key from the 1Password SSH agent (Touch ID prompt).
+        program = /Applications/1Password.app/Contents/MacOS/op-ssh-sign
 [credential "https://github.com"]
         helper =
         helper = !gh auth git-credential

@@ -1,7 +1,7 @@
 [user]
         name = AUTHORNAME
         email = AUTHOREMAIL
-#       signingkey = <gpg key id>
+#       signingkey = ssh-ed25519 AAAA... (public key from `ssh-add -L`)
 #[commit]
 #       gpgsign = true
 [credential]

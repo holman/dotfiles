@@ -13,9 +13,15 @@ script/bootstrap   # asks work/personal + git identity, symlinks *.symlink into 
 bin/dot            # homebrew, Brewfiles, every topic's install.sh, macOS defaults
 ```
 
-Then, by hand: sign in to 1Password, import the GPG key (and set `signingkey`
-in `~/.gitconfig.local`), `gh auth login`, `claude` and `codex` logins.
-Then clone `bolek/dotfiles-private` to `~/.dotfiles-private` and run `dot` again
+Then, by hand: sign in to 1Password and turn on Settings › Developer › Use the
+SSH agent, `gh auth login`, `claude` and `codex` logins.
+
+Commit signing uses an SSH key from 1Password (`op-ssh-sign`), not GPG. Put the
+public key (`ssh-add -L`) in `~/.gitconfig.local` as `signingkey`, enable
+`commit.gpgsign`, and add the key to GitHub as a signing key:
+`gh ssh-key add <file> --type signing` (needs `gh auth refresh -s admin:ssh_signing_key`).
+
+Finally, clone `bolek/dotfiles-private` to `~/.dotfiles-private` and run `dot` again
 to link its SSH hosts and 1Password SSH agent config.
 
 ## layout

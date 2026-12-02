@@ -1,2 +1,2 @@
-# Pipe my public key to my clipboard.
-alias pubkey="more ~/.ssh/id_rsa.pub | pbcopy | echo '=> Public key copied to pasteboard.'"
+# Copy the public keys held by the 1Password SSH agent to the clipboard.
+alias pubkey="ssh-add -L | pbcopy && echo '=> Public key(s) copied to pasteboard.'"
