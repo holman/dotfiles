@@ -11,6 +11,7 @@
 [core]
         excludesfile = ~/.gitignore
         editor = vim
+	pager = delta
 [apply]
         whitespace = nowarn
 [mergetool]
@@ -31,3 +32,9 @@
 [credential "https://gist.github.com"]
         helper =
         helper = !gh auth git-credential
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+[merge]
+	conflictStyle = zdiff3

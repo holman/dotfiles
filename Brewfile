@@ -17,6 +17,7 @@ brew "sevenzip"
 
 # git & dev
 brew "gh"
+brew "git-delta"             # pager for git diff/log (git/gitconfig.symlink)
 brew "git-quick-stats"
 brew "shellcheck"
 brew "actionlint"
