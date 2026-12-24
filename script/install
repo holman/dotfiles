@@ -1,13 +1,7 @@
 #!/usr/bin/env bash
-#
-# Run all dotfiles installers.
 
-set -e
+set -euo pipefail
 
-cd "$(dirname $0)"/..
-
-echo "› brew bundle"
-brew bundle
-
-# find the installers and run them iteratively
-find . -name install.sh | while read installer ; do sh -c "${installer}" ; done
+DOTFILES_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+"$DOTFILES_ROOT/homebrew/install.sh"
+exec brew bundle install --file="$DOTFILES_ROOT/Brewfile" --no-upgrade

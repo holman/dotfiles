@@ -1,5 +1,6 @@
 #!/bin/sh
 #
-# Sets macOS defaults by running $ZSH/macos/set-defaults.sh.
+# Explicitly apply the repository's macOS defaults.
 
-exec $ZSH/macos/set-defaults.sh
+dotfiles_root="$(cd "$(dirname "$0")/.." && pwd -P)"
+exec /bin/sh "$dotfiles_root/macos/set-defaults.sh"

@@ -1,65 +1,32 @@
-#!/bin/sh
-#
-# dot
-#
-# `dot` handles installation, updates, things like that. Run it periodically
-# to make sure you're on the latest and greatest.
+#!/usr/bin/env bash
 
-set -e
+set -euo pipefail
 
-parentDirectory="$(cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd -P)"
-dotfilesDirectory="$(cd "$( dirname "$parentDirectory" )" && pwd -P)"
+DOTFILES_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 
-displayUsageAndExit() {
-	echo "dot -- dotfiles management"
-	echo ""
-	echo "Usage: dot [options]"
-	echo ""
-	echo "Options:"
-	echo "  -e, --edit    Open dotfiles directory for editing"
-	echo "  -h, --help    Show this help message and exit"
-	exit
+usage() {
+  printf 'Usage: dot [--edit | --check | --install | --update]\n'
+  printf '  --edit     Open this repository in $EDITOR (or vim).\n'
+  printf '  --check    Check Brewfile dependencies without installing.\n'
+  printf '  --install  Install Brewfile dependencies with --no-upgrade.\n'
+  printf '  --update   Pull repository changes with git pull --ff-only.\n'
+  printf 'No option installs, updates, or changes macOS preferences automatically.\n'
 }
 
-while test $# -gt 0; do
-	case "$1" in
-		"-h"|"--help")
-			displayUsageAndExit
-			;;
-		"-e"|"--edit")
-			exec "$EDITOR" "$dotfilesDirectory"
-			exit
-			;;
-		*)
-			echo "Invalid option: $1"
-			displayUsageAndExit
-			;;
-	esac
-	shift
-done
+if [ "$#" -gt 1 ]; then
+  usage >&2
+  exit 1
+fi
 
-export ZSH=$HOME/.dotfiles
-
-# Update dotfiles themselves
-echo "› git pull"
-git -C $ZSH pull
-
-# Set macOS defaults
-$ZSH/macos/set-defaults.sh
-
-# Set macOS hostname
-$ZSH/macos/set-hostname.sh
-
-# Install homebrew
-$ZSH/homebrew/install.sh 2>&1
-
-# Upgrade homebrew
-echo "› brew update"
-brew update
-
-echo "› brew upgrade"
-brew upgrade --no-ask
-
-# Install software
-echo "› script/install"
-$ZSH/script/install
+case "${1:---help}" in
+  -e|--edit) exec "${EDITOR:-vim}" "$DOTFILES_ROOT" ;;
+  --check)
+    export HOMEBREW_NO_AUTO_UPDATE=1
+    "$DOTFILES_ROOT/homebrew/install.sh"
+    exec brew bundle check --file="$DOTFILES_ROOT/Brewfile" --no-upgrade
+    ;;
+  --install) exec "$DOTFILES_ROOT/script/install" ;;
+  --update) exec git -C "$DOTFILES_ROOT" pull --ff-only ;;
+  -h|--help) usage ;;
+  *) usage >&2; exit 1 ;;
+esac

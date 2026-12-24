@@ -1,87 +1,102 @@
-# holman does dotfiles
+# Dotfiles
 
-Your dotfiles are how you personalize your system. These are mine.
+Configuration for a macOS setup using Oh My Zsh (Agnoster), Volta, Vim/Neovim,
+iTerm2, and VS Code. Based on [Holman's dotfiles](https://github.com/holman/dotfiles).
 
-I was a little tired of having long alias files and everything strewn about
-(which is extremely common on other dotfiles projects, too). That led to this
-project being much more topic-centric. I realized I could split a lot of things
-up into the main areas I used (Ruby, git, system libraries, and so on), so I
-structured the project accordingly.
+## How it works
 
-If you're interested in the philosophy behind why projects like these are
-awesome, you might want to [read my post on the
-subject](http://zachholman.com/2010/08/dotfiles-are-meant-to-be-forked/).
+`zsh/zshrc.symlink` becomes `~/.zshrc` when explicitly activated. It resolves this
+repository's actual location as `$DOTFILES_ROOT`; `$ZSH` belongs to Oh My Zsh.
+The repository can stay at `~/dotfiles` and does not require `~/.dotfiles`.
 
-## topical
+The shell loads `path.zsh` first from the `homebrew`, `editors`, `node`, and
+`shell` topics, initializes the existing Oh My Zsh installation, then loads the
+remaining topic files and any `completion.zsh` files. Repo commands in `bin/`
+are added to PATH. The upstream prompt, Git aliases, Ruby, Yarn, and other
+legacy topics are retained but are not loaded.
 
-Everything's built around topic areas. If you're adding a new area to your
-forked dotfiles — say, "Java" — you can simply add a `java` directory and put
-files in there. Anything with an extension of `.zsh` will get automatically
-included into your shell. Anything with an extension of `.symlink` will get
-symlinked without extension into `$HOME` when you run `script/bootstrap`.
+The shell preserves the Agnoster theme and current Oh My Zsh plugin list. It
+adds Volta, direnv, and fzf integration when available, and uses Neovim locally
+(if installed) or Vim over SSH. Oh My Zsh and its plugins must already be
+installed and reviewed; these scripts never download them.
 
-## what's inside
+## Review and activate
 
-A lot of stuff. Seriously, a lot of stuff. Check them out in the file browser
-above and see what components may mesh up with you.
-[Fork it](https://github.com/holman/dotfiles/fork), remove what you don't
-use, and build on what you do use.
-
-## components
-
-There's a few special files in the hierarchy.
-
-- **bin/**: Anything in `bin/` will get added to your `$PATH` and be made
-  available everywhere.
-- **topic/\*.zsh**: Any files ending in `.zsh` get loaded into your
-  environment.
-- **topic/path.zsh**: Any file named `path.zsh` is loaded first and is
-  expected to setup `$PATH` or similar.
-- **topic/completion.zsh**: Any file named `completion.zsh` is loaded
-  last and is expected to setup autocomplete.
-- **topic/install.sh**: Any file named `install.sh` is executed when you run `script/install`. To avoid being loaded automatically, its extension is `.sh`, not `.zsh`.
-- **topic/\*.symlink**: Any file ending in `*.symlink` gets symlinked into
-  your `$HOME`. This is so you can keep all of those versioned in your dotfiles
-  but still keep those autoloaded files in your home directory. These get
-  symlinked in when you run `script/bootstrap`.
-
-## install
-
-Run this:
+Review the files before activation, especially any shell code:
 
 ```sh
-git clone https://github.com/holman/dotfiles.git ~/.dotfiles
-cd ~/.dotfiles
+cd ~/dotfiles
+script/bootstrap --dry-run
+# Only when ready to replace your active shell configuration:
 script/bootstrap
 ```
 
-This will symlink the appropriate files in `.dotfiles` to your home directory.
-Everything is configured and tweaked within `~/.dotfiles`.
+Bootstrap only links `~/.zshrc` by default. Existing files are moved to
+timestamped backups, never deleted. Re-running it skips an existing matching
+link. It does not pull Git updates, install software, change your login shell,
+or alter macOS preferences.
 
-The main file you'll want to change right off the bat is `zsh/zshrc.symlink`,
-which sets up a few paths that'll be different on your particular machine.
+Your old `.zshrc` is backed up, not automatically merged or sourced. Move
+reviewed machine-specific aliases, Java/keychain setup, work configuration,
+and private environment settings into `~/.localrc` before activation. This
+file is sourced last and stays outside the repository. Theme and plugin
+overrides there require reinitializing Oh My Zsh, so edit their declarations
+in `zsh/zshrc.symlink` instead.
 
-`dot` is a simple script that installs some dependencies, sets sane macOS
-defaults, and so on. Tweak this script, and occasionally run `dot` from
-time to time to keep your environment fresh and up-to-date. You can find
-this script in `bin/`.
+## Git
 
-## bugs
+Git migration is optional:
 
-I want this to work for everyone; that means when you clone it down it should
-work for you even though you may not have `rbenv` installed, for example. That
-said, I do use this as _my_ dotfiles, so there's a good chance I may break
-something if I forget to make a check for a dependency.
+```sh
+script/bootstrap --dry-run --git
+script/bootstrap --git
+```
 
-If you're brand-new to the project and run into any blockers, please
-[open an issue](https://github.com/holman/dotfiles/issues) on this repository
-and I'd love to get it fixed for you!
+Before linking `~/.gitconfig`, bootstrap copies the existing configuration to
+`~/.gitconfig.local`, then backs up the original. The managed Git config only
+includes that local file, preserving identity, authentication, Git LFS, and
+other preferences. If a local config already exists while the main config is
+not linked, bootstrap refuses to overwrite it. Merge your settings manually
+and link `git/gitconfig.symlink` only after backing up the main config.
+Global Git ignore files are left untouched.
 
-## thanks
+Do not commit identities, credentials, or private Git configuration.
 
-I forked [Ryan Bates](http://github.com/ryanb)' excellent
-[dotfiles](http://github.com/ryanb/dotfiles) for a couple years before the
-weight of my changes and tweaks inspired me to finally roll my own. But Ryan's
-dotfiles were an easy way to get into bash customization, and then to jump ship
-to zsh a bit later. A decent amount of the code in these dotfiles stem or are
-inspired from Ryan's original project.
+## Software and updates
+
+`Brewfile` records explicitly installed Homebrew formulae and casks, not every
+transitive dependency. Manually installed and company-managed apps are not
+adopted by Homebrew.
+
+```sh
+bin/dot --check    # Check installed dependencies, ignoring newer available versions
+bin/dot --install  # Explicit install with Homebrew's --no-upgrade option
+bin/dot --update   # Explicit git pull --ff-only; no package updates
+bin/dot --edit     # Open the repo in $EDITOR
+```
+
+Running `dot` without options only shows help. Homebrew must already be
+installed using an approved process. Installers do not download and execute
+remote setup scripts or force-link formulae.
+Homebrew may still update dependencies required by an explicitly requested
+installation; `--no-upgrade` avoids upgrading everything in the Brewfile.
+
+## Editor and terminal
+
+`editors/vscode-settings.json` captures portable settings from the current
+VS Code setup. It is a merge reference, not automatically linked or copied.
+Keep remote host details, extension credentials, and work-specific settings
+local. Existing iTerm2 profiles remain unmanaged; a full preferences export
+can include machine-specific or private information.
+
+## Extending and restoring
+
+Add shell configuration to one of the active topics, or explicitly update
+the topic list in `zsh/zshrc.symlink`. New `.symlink` files are not linked
+automatically; add only reviewed targets to `script/bootstrap`.
+
+To restore a previous configuration, remove only the generated symlink and
+move its timestamped backup back to the original path. Keep Git's local
+configuration until you have confirmed the restored Git configuration works.
+The `macos/` scripts are legacy opt-in utilities, never part of bootstrap or
+package installation.

@@ -1,41 +1,49 @@
-# shortcut to this dotfiles path is $ZSH
-export ZSH=$HOME/.dotfiles
+export DOTFILES_ROOT="${${(%):-%N}:A:h:h}"
+export ZSH="${ZSH:-$HOME/.oh-my-zsh}"
+export PROJECTS="${PROJECTS:-$HOME/Code}"
 
-# your project folder that we can `c [tab]` to
-export PROJECTS=~/Code
+ZSH_THEME="agnoster"
+plugins=(git aliases common-aliases command-not-found history jira sublime gradle python jsontools thefuck)
 
-# Stash your environment variables in ~/.localrc. This means they'll stay out
-# of your main dotfiles repository (which may be public, like this one), but
-# you'll have access to them in your scripts.
-if [[ -a ~/.localrc ]]
-then
-  source ~/.localrc
+typeset -U path fpath
+fpath=("$DOTFILES_ROOT/functions" $fpath)
+
+# Only these topics extend Oh My Zsh; the upstream prompt and aliases stay inactive.
+typeset -a dotfiles_topics config_files
+dotfiles_topics=(homebrew editors node shell)
+config_files=()
+for topic in "${dotfiles_topics[@]}"; do
+  config_files+=("$DOTFILES_ROOT/$topic"/*.zsh(N))
+done
+
+for file in "${config_files[@]}"; do
+  if [[ "$file" == */path.zsh ]]; then
+    source "$file"
+  fi
+done
+
+if [[ -r "$ZSH/oh-my-zsh.sh" ]]; then
+  source "$ZSH/oh-my-zsh.sh"
+else
+  print -u2 "Oh My Zsh is not installed at $ZSH; using basic Zsh."
+  autoload -Uz compinit
+  compinit
+  PROMPT='%n@%m %~ %# '
 fi
 
-# all of our zsh files
-typeset -U config_files
-config_files=($ZSH/**/*.zsh)
-
-# load the path files
-for file in ${(M)config_files:#*/path.zsh}
-do
-  source $file
+for file in "${config_files[@]}"; do
+  if [[ "$file" != */path.zsh && "$file" != */completion.zsh ]]; then
+    source "$file"
+  fi
 done
 
-# load everything but the path and completion files
-for file in ${${config_files:#*/path.zsh}:#*/completion.zsh}
-do
-  source $file
+for file in "${config_files[@]}"; do
+  if [[ "$file" == */completion.zsh ]]; then
+    source "$file"
+  fi
 done
 
-# initialize autocomplete here, otherwise functions won't be loaded
-autoload -U compinit
-compinit
+# Private work settings and overrides are never copied into this repository.
+[[ ! -r "$HOME/.localrc" ]] || source "$HOME/.localrc"
 
-# load every completion after autocomplete loads
-for file in ${(M)config_files:#*/completion.zsh}
-do
-  source $file
-done
-
-unset config_files
+unset dotfiles_topics config_files topic file

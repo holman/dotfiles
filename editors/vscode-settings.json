@@ -1,0 +1,12 @@
+{
+  "telemetry.telemetryLevel": "crash",
+  "files.autoSave": "onFocusChange",
+  "editor.fontSize": 14,
+  "editor.fontLigatures": false,
+  "remote.SSH.localServerDownload": "auto",
+  "terminal.integrated.enablePersistentSessions": false,
+  "remote.SSH.connectTimeout": 45,
+  "github.copilot.nextEditSuggestions.enabled": true,
+  "redhat.telemetry.enabled": false,
+  "git.openRepositoryInParentFolders": "never"
+}
