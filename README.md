@@ -15,6 +15,15 @@ remaining topic files and any `completion.zsh` files. Repo commands in `bin/`
 are added to PATH. The upstream prompt, Git aliases, Ruby, Yarn, and other
 legacy topics are retained but are not loaded.
 
+| Component | How it works |
+|---|---|
+| `*.symlink` | Explicitly selected files are linked into `$HOME`: `zsh/zshrc.symlink` becomes `~/.zshrc`. Existing files are backed up; matching links are skipped. |
+| `*.zsh` | Active topic files load in order: `path.zsh`, Oh My Zsh initialization (including autocomplete), ordinary files, then `completion.zsh`. |
+| `bin/` | Added to `$PATH`, making helpers such as `dot`, `git-up`, and `dns-flush` available as commands. |
+| `Brewfile` | Lists Homebrew packages and macOS apps installed explicitly by `script/install`. |
+| `*/install.sh` | Topic installers are not discovered automatically. `script/install` explicitly runs the Homebrew prerequisite check before installing the Brewfile. |
+| `~/.localrc` | Optional private environment settings and overrides, sourced last after the repo's shell files. |
+
 The shell preserves the Agnoster theme and current Oh My Zsh plugin list. It
 adds Volta, direnv, and fzf integration when available, and uses Neovim locally
 (if installed) or Vim over SSH. Oh My Zsh and its plugins must already be
@@ -65,8 +74,8 @@ Do not commit identities, credentials, or private Git configuration.
 ## Software and updates
 
 `Brewfile` records explicitly installed Homebrew formulae and casks, not every
-transitive dependency. Manually installed and company-managed apps are not
-adopted by Homebrew.
+transitive dependency. Raycast is also explicitly included as a managed cask.
+Other manually installed and company-managed apps are not adopted by Homebrew.
 
 ```sh
 bin/dot --check    # Check installed dependencies, ignoring newer available versions
